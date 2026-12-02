@@ -40,7 +40,6 @@ window.SECTION_PHOTOS = [
   {"file": "773762LC2-R1-10-11", "ext": "avif", "w": 2560, "h": 1675, "phone": 1},
   {"file": "773762LC2-R1-11-12", "ext": "avif", "w": 1733, "h": 2560, "phone": 1},
   {"file": "773762LC2-R1-12-13", "ext": "avif", "w": 1692, "h": 2560, "phone": 1},
-  {"file": "773762LC2-R1-13-14", "ext": "avif", "w": 1824, "h": 2560, "phone": 1},
   {"file": "773762LC2-R1-27-28", "ext": "avif", "w": 1733, "h": 2560, "phone": 1},
   {"file": "773762LC2-R1-29-30", "ext": "avif", "w": 2560, "h": 1558, "phone": 1},
   {"file": "773762LC2-R1-30-31", "ext": "avif", "w": 1733, "h": 2560, "phone": 1},

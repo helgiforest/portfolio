@@ -7,9 +7,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const lbContainer = document.getElementById('lb-container');
     const lbCounter = document.getElementById('lb-counter');
 
-    // 1. Рандомная сортировка при каждой загрузке/обновлении страницы
+    // 1. Рандомная сортировка (Фишер–Йейтс) при каждой загрузке/обновлении страницы
     const items = Array.from(gallery.querySelectorAll('.m-item'));
-    items.sort(() => Math.random() - 0.5);
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+    }
     gallery.innerHTML = '';
     items.forEach(item => gallery.appendChild(item));
 
@@ -315,6 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('lb-next').onclick = (e) => { e.stopPropagation(); showImage(currentIndex + 1); };
     document.getElementById('lb-prev').onclick = (e) => { e.stopPropagation(); showImage(currentIndex - 1); };
     document.getElementById('lb-close').onclick = closeLightbox;
+    document.getElementById('lb-close-x').onclick = (e) => { e.stopPropagation(); closeLightbox(); };
     // клик по фото: правая половина экрана — дальше, левая — назад; по пустому месту — к сетке
     lb.onclick = (e) => {
         if (e.target.classList.contains('lightbox-content')) {

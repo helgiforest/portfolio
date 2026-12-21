@@ -4,8 +4,8 @@
 // (сузить с боков или уменьшить по высоте) и берём тот, где фото крупнее.
 window.fitPhoto = (photoW, photoH, screenW, screenH, controls) => {
     const mobile = screenW <= 768;
-    const padX = mobile ? 10 : Math.round(screenW * 0.05); // поля по бокам (на телефоне — как у главной)
-    const padY = mobile ? 10 : 40;                        // поля сверху и снизу
+    const padX = mobile ? 10 : Math.max(72, Math.round(screenW * 0.05)); // поля по бокам (на десктопе с запасом под боковые кнопки и крестик)
+    const padY = mobile ? 10 : 40;                                        // поля сверху и снизу
     const gap = 16;                                        // зазор до кнопок
 
     const size = (availW, availH) => {

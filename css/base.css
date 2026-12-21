@@ -111,8 +111,47 @@ img {
 }
 
 /* --- ПРОСМОТР ФОТО (общий для главной и разделов) ---
-   Фото по центру экрана, шапки нет; справа внизу — счётчик,
-   prev / next и show thumbnails. Клик по пустому месту — назад к сетке. */
+   Фото по центру экрана, шапки нет; по бокам ← / →, сверху справа ×,
+   справа внизу — счётчик и show thumbnails. Клик по пустому месту — назад к сетке. */
+.lb-edge-btn {
+    position: absolute;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--text-color);
+    opacity: 0.45;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity var(--transition-speed) ease;
+}
+.lb-edge-btn:hover { opacity: 1; }
+.lb-edge-btn:active { opacity: 0.7; }
+.lb-edge-prev {
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.lb-edge-next {
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.lb-edge-close {
+    top: 20px;
+    right: 20px;
+    font-size: 22px;
+}
+
 .lb-controls-corner {
     position: absolute;
     bottom: 40px;
@@ -128,10 +167,20 @@ img {
 /* в разделах — название рядом со счётчиком: «2025   17 / 75» */
 .lb-count-line { display: flex; align-items: baseline; gap: 12px; }
 .lb-name { font-size: 13px; letter-spacing: 0.05em; text-transform: lowercase; }
-.lb-nav-group { display: flex; gap: 15px; align-items: center; }
-.lb-text-btn { font-size: 14px; text-transform: lowercase; cursor: pointer; user-select: none; }
+.lb-text-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-size: 14px;
+    line-height: inherit;
+    color: inherit;
+    text-transform: lowercase;
+    cursor: pointer;
+    user-select: none;
+}
 .lb-text-btn:hover { opacity: 0.5; }
-.lb-separator { opacity: 0.3; }
 
 /* --- ПОДПИСЬ ЭКРАНА ЗАГРУЗКИ «loading gallery...» (главная и разделы) --- */
 .preloader-text {
@@ -165,4 +214,5 @@ img {
     .main-header { padding: 20px 15px; }
     .logo { font-size: 24px; }
     .nav-links { gap: 15px; }
+    .lb-edge-btn { display: none; }
 }

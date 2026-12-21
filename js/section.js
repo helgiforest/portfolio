@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!photos.length) {
         bar.classList.remove('is-loading');
         controlsEl.remove();
+        viewer.querySelectorAll('.lb-edge-btn').forEach((b) => b.remove());
         mainImg.remove();
         viewer.insertAdjacentHTML('beforeend', '<div class="stage-empty">no photos here yet</div>');
         document.body.classList.add('thumbs-open', 'is-loaded');
@@ -49,19 +50,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // Каждый файл качается один раз в свой <img>, и при просмотре показывается
     // именно он — уже скачанный. Так не нужно второй раз идти в сеть или кэш браузера
     // (после Cmd+Shift+R браузер кэш не читает и качал бы фото заново).
-    const cache = new Map();    // src → обещание «скачан»
-    const elements = new Map(); // src → сам <img>
-    const done = new Set();     // уже скачанные файлы
+    const cache = new Map();        // src → обещание «скачан»
+    const elements = new Map();     // src → сам <img>
+    const thumbEntries = new Map(); // thumb src → { img, item } в сетке, чтобы не качать превью дважды
+    const done = new Set();         // уже скачанные файлы
     // Если сеть моргнула и файл не скачался — ещё две попытки с паузой. Не вышло и так —
     // забываем этот <img>, чтобы битая картинка не осталась в памяти: при следующем
     // открытии кадра файл качается заново.
     const preload = (src, priority) => {
         if (!cache.has(src)) {
             cache.set(src, new Promise((resolve) => {
-                const im = new Image();
+                const thumb = thumbEntries.get(src);
+                const im = thumb ? thumb.img : new Image();
                 if (priority) im.fetchPriority = priority;
                 let tries = 0;
-                im.onload = () => { done.add(src); resolve(); };
+                im.onload = () => {
+                    done.add(src);
+                    if (thumb) thumb.item.classList.add('loaded');
+                    resolve();
+                };
                 im.onerror = () => {
                     if (++tries <= 2) {
                         setTimeout(() => { im.src = `${src}?retry=${tries}`; }, 1000 * tries);
@@ -146,9 +153,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (done.has(bigSrc)) { swapTo(big, waiting); return; }
             // большой файл так и не скачался (сеть) — битую картинку не показываем, вместо неё превью
             const thumbSrc = url('thumb', p);
-            const small = stageImg(thumbSrc);
-            return decoded(small, thumbSrc).then(() => {
-                if (my === token && done.has(thumbSrc)) swapTo(small, true);
+            return preload(thumbSrc, 'high').then(() => {
+                if (my !== token || !done.has(thumbSrc)) return;
+                const small = elements.get(thumbSrc).cloneNode();
+                small.className = 'stage-img';
+                small.id = 'stage-img';
+                small.alt = '';
+                swapTo(small, true);
             });
         });
         // сразу за открытым кадром — соседние, чтобы листать без ожидания;
@@ -229,16 +240,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const t = new Image();
         t.alt = '';
-        t.loading = i < 18 ? 'eager' : 'lazy';
         t.decoding = 'async';
-        t.addEventListener('load', () => item.classList.add('loaded'));
-        // не загрузилось (сеть моргнула) — без битой иконки, ещё одна попытка через секунду
-        t.addEventListener('error', () => {
-            if (t.dataset.retried) return;
-            t.dataset.retried = '1';
-            setTimeout(() => { t.src = `${url('thumb', p)}?r=1`; }, 1000);
-        });
-        t.src = url('thumb', p);
+        thumbEntries.set(url('thumb', p), { img: t, item });
         item.appendChild(t);
 
         item.addEventListener('click', (e) => {
@@ -295,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         placeBar();
         if (open) {
             if (!wasOpen) window.scrollTo(0, gridScrollY);
+            resumeQueue();
         } else {
             window.scrollTo(0, 0);
             fit();
@@ -345,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('viewer-prev').addEventListener('click', (e) => { e.stopPropagation(); prev(); });
     document.getElementById('viewer-next').addEventListener('click', (e) => { e.stopPropagation(); next(); });
+    document.getElementById('viewer-close').addEventListener('click', (e) => { e.stopPropagation(); backToGrid(); });
 
     // --- КЛИКИ / ТАПЫ В ПРОСМОТРЕ ---
     // по фото: правая половина — дальше, левая — назад; по пустому месту — назад к сетке (как на главной).
@@ -354,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isPhone = () => window.matchMedia('(max-width: 768px)').matches;
 
     viewer.addEventListener('click', (e) => {
-        if (gridOpen() || isZoomed() || e.target.closest('.thumbs, .lb-controls-corner')) return;
+        if (gridOpen() || isZoomed() || e.target.closest('.thumbs, .lb-controls-corner, .lb-edge-btn')) return;
         if (Date.now() - lastSwipeAt < 400) return;
         const r = mainImg.getBoundingClientRect();
         const besidePhoto = isPhone() && e.clientY >= r.top && e.clientY <= r.bottom;
@@ -422,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lite = !!conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || ''));
     const FIRST_FULL = lite ? 0 : Math.min(4, photos.length);
 
-    const thumbJobs = photos.map((p) => ({ src: url('thumb', p), name: p.file }));
+    const thumbJobs = photos.map((p) => ({ src: url('thumb', p), name: p.file, isThumb: true }));
     const fullJobs = lite ? [] : photos.map((p) => ({ src: url('large', p), name: p.file }));
     const queue = [...thumbJobs, ...fullJobs]; // сначала превью — они лёгкие
     const mustHave = [...thumbJobs, ...fullJobs.slice(0, FIRST_FULL)].map((j) => j.src);
@@ -467,8 +472,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (flashPool.length === 1) flashNext();
     };
 
-    // до показа сетки — 6 файлов одновременно (превью маленькие), после — по 2
-    const parallel = () => (revealed ? 1 : 6);
+    // до показа сетки (или если открыли сетку при докачке превью) — 6 файлов одновременно, дальше — по 1
+    const parallel = () => (!revealed || (gridOpen() && queue.length && queue[0].isThumb) ? 6 : 1);
     let active = 0;
     let started = false;
     let mustLeft = mustHave.length;

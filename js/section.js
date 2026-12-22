@@ -305,8 +305,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!wasOpen) window.scrollTo(0, gridScrollY);
             resumeQueue();
         } else {
-            fit();
             window.scrollTo(0, 0);
+            fit();
+            if (!viewer.classList.contains('is-waiting')) {
+                mainImg.classList.remove('fade-in');
+                void mainImg.offsetWidth;
+                mainImg.classList.add('fade-in');
+            }
         }
     };
 

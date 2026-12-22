@@ -358,8 +358,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastSwipeAt = 0;
     const isPhone = () => window.matchMedia('(max-width: 768px)').matches;
 
-    viewer.addEventListener('click', (e) => {
-        if (gridOpen() || isZoomed() || e.target.closest('.thumbs, .lb-controls-corner, .lb-edge-btn')) return;
+    document.addEventListener('click', (e) => {
+        if (gridOpen() || isZoomed() || e.target.closest('.main-header, .thumbs, .lb-edge-btn, .lb-text-btn, .lb-count-line')) return;
         if (Date.now() - lastSwipeAt < 400) return;
         const r = mainImg.getBoundingClientRect();
         const besidePhoto = isPhone() && e.clientY >= r.top && e.clientY <= r.bottom;

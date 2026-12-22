@@ -302,15 +302,26 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('thumbs-open', open);
         placeBar();
         if (open) {
+            viewer.classList.remove('is-waiting');
             if (!wasOpen) window.scrollTo(0, gridScrollY);
             resumeQueue();
         } else {
+            // В iOS Safari после скрытия сетки и scrollTo(0, 0) раскладка устаканивается на следующем кадре:
+            // держим уже скачанное фото скрытым 2 кадра (~30 мс), пересчитываем fit() и мягко проявляем — как и нескачанное.
+            const my = token;
+            const alreadyReady = !viewer.classList.contains('is-waiting');
+            if (alreadyReady) viewer.classList.add('is-waiting');
             window.scrollTo(0, 0);
             fit();
-            if (!viewer.classList.contains('is-waiting')) {
-                mainImg.classList.remove('fade-in');
-                void mainImg.offsetWidth;
-                mainImg.classList.add('fade-in');
+            if (alreadyReady) {
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (my !== token || gridOpen()) return;
+                    fit();
+                    mainImg.classList.remove('fade-in');
+                    void mainImg.offsetWidth;
+                    mainImg.classList.add('fade-in');
+                    viewer.classList.remove('is-waiting');
+                }));
             }
         }
     };

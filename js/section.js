@@ -204,13 +204,14 @@ document.addEventListener('DOMContentLoaded', () => {
             mainImg.replaceWith(img);
             mainImg = img;
         }
+        // сначала задаём точные размеры, чтобы браузер ни на кадр не отрисовал фото в натуральном размере
+        fit();
         // после ожидания — мягкое проявление (0,15 с); уже скачанные кадры листаются мгновенно
         img.classList.remove('fade-in');
         if (fadeIn) {
             void img.offsetWidth; // перезапуск анимации
             img.classList.add('fade-in');
         }
-        fit();
     }
 
     const next = () => show(current + 1);
@@ -300,8 +301,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!wasOpen) window.scrollTo(0, gridScrollY);
             resumeQueue();
         } else {
-            window.scrollTo(0, 0);
             fit();
+            window.scrollTo(0, 0);
         }
     };
 

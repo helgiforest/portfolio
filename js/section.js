@@ -149,8 +149,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (waiting) startWaiting(my, i);
         const ready = decoded(big, bigSrc).then(() => {
             if (my !== token) return; // пока грузилось, уже перелистнули дальше
+            if (done.has(bigSrc)) {
+                swapTo(big, waiting);
+                stopWaiting(i);
+                return;
+            }
             stopWaiting(i);
-            if (done.has(bigSrc)) { swapTo(big, waiting); return; }
             // большой файл так и не скачался (сеть) — битую картинку не показываем, вместо неё превью
             const thumbSrc = url('thumb', p);
             return preload(thumbSrc, 'high').then(() => {
